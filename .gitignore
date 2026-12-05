@@ -25,3 +25,5 @@ pnpm-debug.log*
 
 # bin folder
 bin/
+# local data backups
+.backup/

@@ -5,10 +5,7 @@ go = "1.25.3"
 node = "22.21.0"
 
 [monorepo]
-config_roots = [
-    "apps/*",
-    "packages/*"
-]
+config_roots = ["apps/*", "packages/*"]
 
 [tasks.setup]
 description = "Setup"
@@ -19,3 +16,12 @@ file = "https://raw.githubusercontent.com/axllent/mailpit/develop/install.sh"
 [tasks.dev]
 description = "Run mailpit"
 run = "./bin/mailpit --enable-chaos"
+
+[tasks."backup:export"]
+description = "Download a backup of the production data into .backup/"
+run = "node --disable-warning=ExperimentalWarning scripts/backup/export.mts"
+
+[tasks."backup:import"]
+description = "Import a backup from .backup/ into the local apps"
+usage = 'arg "[dir]" help="Backup directory (defaults to the latest)"'
+run = "node --disable-warning=ExperimentalWarning scripts/backup/import.mts ${usage_dir:-}"

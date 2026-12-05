@@ -145,7 +145,7 @@ KEYSTONE_API_USER_PASSWORD=your_password
 KEYSTONE_GRAPHQL_ENDPOINT=https://<keystone_public_url>/api/graphql
 
 # Test mode (optional)
-TEST_MODE=false # Set to "true" to enable test mode (prevents indexing, adds [TEST] prefix to emails)
+TEST_MODE=false # Set to "true" to enable test mode (prevents search engine indexing, adds [TEST] prefix to emails)
 ```
 
 ## Development
@@ -223,6 +223,34 @@ for the whole project using:
 # Run typechecking in the different apps and packages
 mise run //...:typecheck
 ```
+
+### Backups
+
+The data of a deployed instance can be downloaded and imported into the local
+setup, to back it up or to test with production data.
+
+The export connects to the server over SSH (`ssh` and `scp` must be available
+locally, and Docker on the server). Configure the server in a `.env` file in the
+repository root, based on [.env.example](./.env.example):
+
+```bash
+# Download a backup into .backup/<timestamp>/
+mise run backup:export
+
+# Import the latest backup into the local apps (stop them first)
+mise run backup:import
+```
+
+The export downloads:
+
+- Latest Pocketbase backup (make sure to enable scheduled backups)
+- Keystone SQLite database
+- Keystone assets (uploaded images)
+
+The import replaces the local Pocketbase data, Keystone database and Keystone
+assets. Afterwards it points the Pocketbase SMTP settings to Mailpit, so no
+e-mails are sent to real users. It also creates the Keystone API user from
+`apps/web/mise.toml`, or resets its password if it already exists.
 
 ## Contribution Guidelines
 
